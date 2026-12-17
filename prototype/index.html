@@ -30,6 +30,7 @@
   .check input { margin-top:4px; width:20px; height:20px; }
   .alert { background:var(--warnbg); border:1px solid #fda29b; color:var(--warn); border-radius:8px; padding:12px; margin-top:12px; display:none; }
   .alert b { display:block; }
+  .emerg { background:var(--warnbg); border:1px solid #fda29b; color:var(--warn); border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:.92rem; }
   dl { margin:0; } dt { color:var(--muted); font-size:.85rem; margin-top:10px; } dd { margin:0; font-weight:600; }
   .big { font-size:2rem; color:var(--ok); }
   .ref { font:700 1.4rem ui-monospace,Consolas,monospace; background:var(--bg); padding:8px 12px; border-radius:8px; display:inline-block; }
@@ -58,7 +59,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 
 function go(n){ state.step = n; state.steps.push(n); render(); window.scrollTo(0,0); }
 function head(title, lead){
-  return `<div class="steplabel">Step ${state.step} of ${TOTAL}</div>
+  const emerg = (state.step>=2 && state.step<=5) ? `<div class="emerg" role="note"><b>Fire, injury or gas?</b> Do not use this form. Call the emergency number <strong>000</strong> (fake number) now.</div>` : "";
+  return emerg + `<div class="steplabel">Step ${state.step} of ${TOTAL}</div>
           <div class="progress"><i style="width:${state.step/TOTAL*100}%"></i></div>
           <h1>${title}</h1>${lead?`<p class="lead">${lead}</p>`:""}`;
 }
@@ -75,7 +77,7 @@ function render(){
       <select id="b"><option value="">Choose a building</option>${Object.keys(BUILDINGS).map(b=>`<option ${b===state.building?"selected":""}>${b}</option>`).join("")}</select>
       <label for="r">Room or area</label>
       <select id="r" ${state.building?"":"disabled"}><option value="">Choose a room or area</option>${(BUILDINGS[state.building]||[]).map(r=>`<option ${r===state.room?"selected":""}>${r}</option>`).join("")}</select>
-      <div class="err" id="e">Please choose a building and a room or area.</div>
+      <div class="err" id="e" role="alert"></div>
       <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="next">Next</button></div>
     </div>`;
   if (s===3) app.innerHTML = `<div class="card">
@@ -84,7 +86,7 @@ function render(){
       <select id="c"><option value="">Choose a category</option>${CATEGORIES.map(c=>`<option ${c===state.category?"selected":""}>${c}</option>`).join("")}</select>
       <label for="d">Short description</label>
       <textarea id="d" maxlength="300" placeholder="Example: The ceiling light flickers and buzzes.">${esc(state.desc)}</textarea>
-      <div class="err" id="e">Please choose a category and write a short description.</div>
+      <div class="err" id="e" role="alert"></div>
       <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="next">Next</button></div>
     </div>`;
   if (s===4) app.innerHTML = `<div class="card">
@@ -92,9 +94,10 @@ function render(){
       <label class="check" for="h"><input type="checkbox" id="h" ${state.hazard?"checked":""}>
         <span><b>This is dangerous</b><br><span class="opt">Tick if someone could get hurt (exposed wires, flooding, broken glass, gas smell).</span></span></label>
       <div class="alert" id="al" style="${state.hazard?"display:block":""}"><b>Emergency warning</b>
-        If anyone is in immediate danger, leave the area and call Campus Security now: <strong>0 000 000 00 00</strong> (fake number). Your report will also be marked urgent.</div>
+        If anyone is in immediate danger, leave the area and call Campus Security now: <strong>000</strong> (fake number). Your report will also be marked urgent.</div>
       <label for="p">Photo <span class="opt">(optional)</span></label>
-      <input type="file" id="p" accept="image/*">
+      <div class="opt">JPEG or PNG, up to 5 MB. Please do not photograph people.</div>
+      <input type="file" id="p" accept="image/jpeg,image/png">
       <div class="opt" id="pn">${state.photo?esc(state.photo):""}</div>
       <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="next">Review</button></div>
     </div>`;
@@ -132,17 +135,17 @@ function wire(){
   if (s===2){
     $("b").onchange=e=>{ state.building=e.target.value; state.room=""; render(); };
     $("r").onchange=e=>state.room=e.target.value;
-    $("next").onclick=()=>{ if(!state.building||!state.room){ $("e").style.display="block"; return; } go(3); };
+    $("next").onclick=()=>{ const m=[]; if(!state.building) m.push("Building"); if(!state.room) m.push("Room or area"); if(m.length){ $("e").textContent="Missing: "+m.join(", ")+"."; $("e").style.display="block"; return; } go(3); };
   }
   if (s===3){
     $("c").onchange=e=>state.category=e.target.value;
     $("d").oninput=e=>state.desc=e.target.value;
     $("next").onclick=()=>{ state.desc=$("d").value.trim(); state.category=$("c").value;
-      if(!state.category||!state.desc){ $("e").style.display="block"; return; } go(4); };
+      const m=[]; if(!state.category) m.push("Category"); if(!state.desc) m.push("Description"); if(m.length){ $("e").textContent="Missing: "+m.join(", ")+"."; $("e").style.display="block"; return; } go(4); };
   }
   if (s===4){
     $("h").onchange=e=>{ state.hazard=e.target.checked; $("al").style.display=state.hazard?"block":"none"; };
-    $("p").onchange=e=>{ const f=e.target.files[0]; state.photo=f?f.name:""; $("pn").textContent=state.photo; };
+    $("p").onchange=e=>{ const f=e.target.files[0]; if(f && (!/^image\/(jpeg|png)$/.test(f.type) || f.size>5*1024*1024)){ e.target.value=""; state.photo=""; $("pn").textContent="This file is not accepted. Use a JPEG or PNG up to 5 MB."; return; } state.photo=f?f.name:""; $("pn").textContent=state.photo; };
     $("next").onclick=()=>go(5);
   }
   if (s===5) $("send").onclick=()=>{ state.ref="CF-"+String(Math.floor(1000+Math.random()*9000)); go(6); };
