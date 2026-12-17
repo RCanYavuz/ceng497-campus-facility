@@ -52,39 +52,37 @@ const BUILDINGS = {
 };
 const CATEGORIES = ["Electrical","Plumbing / water","Heating / cooling","Furniture","Cleaning","Doors / windows","Network / IT","Other"];
 
-const state = { step:1, building:"", room:"", category:"", desc:"", photo:"", hazard:false, ref:"", t0:null, clicks:0, steps:[] };
-const TOTAL = 6; // 1 Start, 2 Location, 3 Problem, 4 Details, 5 Review, 6 Confirmation
+const state = { step:2, building:"", room:"", category:"", desc:"", photo:"", hazard:false, ref:"", t0:null, clicks:0, steps:[] };
+const TOTAL = 5; // 1 Location, 2 Problem, 3 Details, 4 Review, 5 Confirmation (shown as steps 1-5)
+let focusHeading = false;
 const app = document.getElementById("app");
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-function go(n){ state.step = n; state.steps.push(n); render(); window.scrollTo(0,0); }
+function go(n){ state.step = n; state.steps.push(n); focusHeading = true; render(); window.scrollTo(0,0); }
+function touch(){ if(!state.t0){ state.t0=Date.now(); state.steps=[2]; } }
 function head(title, lead){
   const emerg = (state.step>=2 && state.step<=5) ? `<div class="emerg" role="note"><b>Fire, injury or gas?</b> Do not use this form. Call the emergency number <strong>000</strong> (fake number) now.</div>` : "";
-  return emerg + `<div class="steplabel">Step ${state.step} of ${TOTAL}</div>
-          <div class="progress"><i style="width:${state.step/TOTAL*100}%"></i></div>
-          <h1>${title}</h1>${lead?`<p class="lead">${lead}</p>`:""}`;
+  return emerg + `<div class="steplabel">Step ${state.step-1} of ${TOTAL}</div>
+          <div class="progress"><i style="width:${(state.step-1)/TOTAL*100}%"></i></div>
+          <h1 tabindex="-1">${title}</h1>${lead?`<p class="lead">${lead}</p>`:""}`;
 }
 
 function render(){
   const s = state.step;
-  if (s===1) app.innerHTML = `<div class="card">
-      ${head("Report a campus problem","Broken light, leaking tap, damaged door? Tell us in a few steps. It takes about a minute.")}
-      <div class="row"><button class="primary" id="start">Report a problem</button></div>
-    </div>`;
   if (s===2) app.innerHTML = `<div class="card">
-      ${head("Where is the problem?")}
-      <label for="b">Building</label>
+      ${head("Report a campus problem","Where is the problem? It takes about a minute. Fields marked (required) must be filled in.")}
+      <label for="b">Building <span class="opt">(required)</span></label>
       <select id="b"><option value="">Choose a building</option>${Object.keys(BUILDINGS).map(b=>`<option ${b===state.building?"selected":""}>${b}</option>`).join("")}</select>
-      <label for="r">Room or area</label>
-      <select id="r" ${state.building?"":"disabled"}><option value="">Choose a room or area</option>${(BUILDINGS[state.building]||[]).map(r=>`<option ${r===state.room?"selected":""}>${r}</option>`).join("")}</select>
+      <label for="r">Room or area <span class="opt">(required)</span></label>
+      <select id="r" ${state.building?"":"disabled"}><option value="">${state.building?"Choose a room or area":"Choose a building first"}</option>${(BUILDINGS[state.building]||[]).map(r=>`<option ${r===state.room?"selected":""}>${r}</option>`).join("")}</select>
       <div class="err" id="e" role="alert"></div>
-      <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="next">Next</button></div>
+      <div class="row"><button class="primary" id="next">Next</button></div>
     </div>`;
   if (s===3) app.innerHTML = `<div class="card">
       ${head("What is the problem?")}
-      <label for="c">Category</label>
+      <label for="c">Category <span class="opt">(required)</span></label>
       <select id="c"><option value="">Choose a category</option>${CATEGORIES.map(c=>`<option ${c===state.category?"selected":""}>${c}</option>`).join("")}</select>
-      <label for="d">Short description</label>
+      <label for="d">Short description <span class="opt">(required)</span></label>
       <textarea id="d" maxlength="300" placeholder="Example: The ceiling light flickers and buzzes.">${esc(state.desc)}</textarea>
       <div class="err" id="e" role="alert"></div>
       <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="next">Next</button></div>
@@ -94,7 +92,7 @@ function render(){
       <label class="check" for="h"><input type="checkbox" id="h" ${state.hazard?"checked":""}>
         <span><b>This is dangerous</b><br><span class="opt">Tick if someone could get hurt (exposed wires, flooding, broken glass, gas smell).</span></span></label>
       <div class="alert" id="al" style="${state.hazard?"display:block":""}"><b>Emergency warning</b>
-        If anyone is in immediate danger, leave the area and call Campus Security now: <strong>000</strong> (fake number). Your report will also be marked urgent.</div>
+        Your report will be marked urgent. If anyone is in immediate danger, leave the area and follow the emergency notice at the top of this page.</div>
       <label for="p">Photo <span class="opt">(optional)</span></label>
       <div class="opt">JPEG or PNG, up to 5 MB. Please do not photograph people.</div>
       <input type="file" id="p" accept="image/jpeg,image/png">
@@ -113,7 +111,7 @@ function render(){
       <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="send">Send report</button></div>
     </div>`;
   if (s===6) {
-    const sec = Math.round((Date.now()-state.t0)/1000);
+    const sec = Math.round((Date.now()-(state.t0||Date.now()))/1000);
     const mm = String(Math.floor(sec/60)).padStart(2,"0"), ss = String(sec%60).padStart(2,"0");
     app.innerHTML = `<div class="card" style="text-align:center">
       <div class="big">&#10003;</div>
@@ -122,16 +120,17 @@ function render(){
       <div class="ref">${state.ref}</div>
       ${state.hazard?`<div class="alert" style="display:block;text-align:left"><b>Marked urgent</b>Campus Security and the duty coordinator will be notified if nobody picks it up quickly.</div>`:""}
       <div class="row"><button class="secondary" id="again">Report another problem</button></div>
-      <div class="facil">For the test facilitator: time ${mm}:${ss}, steps shown ${state.steps.length} (target: 3 min, 6 steps), going back ${state.steps.filter((n,i)=>i&&n<state.steps[i-1]).length} time(s).</div>
+      <div class="facil">For the test facilitator: time ${mm}:${ss}, steps shown ${state.steps.length} (target: 3 min, 6 page loads), going back ${state.steps.filter((n,i)=>i&&n<state.steps[i-1]).length} time(s).</div>
     </div>`;
   }
   wire();
+  if(focusHeading){ focusHeading=false; const h=app.querySelector("h1"); if(h) h.focus(); }
 }
 
 function wire(){
   document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>go(state.step-1));
+  app.querySelectorAll("select,input,textarea,button").forEach(e=>{ e.addEventListener("pointerdown",touch); e.addEventListener("keydown",touch); e.addEventListener("change",touch); e.addEventListener("input",touch); });
   const $ = id => document.getElementById(id), s = state.step;
-  if (s===1) $("start").onclick=()=>{ state.t0=Date.now(); state.steps=[1]; go(2); };
   if (s===2){
     $("b").onchange=e=>{ state.building=e.target.value; state.room=""; render(); };
     $("r").onchange=e=>state.room=e.target.value;
@@ -149,7 +148,7 @@ function wire(){
     $("next").onclick=()=>go(5);
   }
   if (s===5) $("send").onclick=()=>{ state.ref="CF-"+String(Math.floor(1000+Math.random()*9000)); go(6); };
-  if (s===6) $("again").onclick=()=>{ Object.assign(state,{building:"",room:"",category:"",desc:"",photo:"",hazard:false,ref:"",t0:null,steps:[]}); state.step=1; render(); };
+  if (s===6) $("again").onclick=()=>{ Object.assign(state,{building:"",room:"",category:"",desc:"",photo:"",hazard:false,ref:"",t0:null,steps:[]}); state.step=2; focusHeading=true; render(); };
 }
 render();
 </script>

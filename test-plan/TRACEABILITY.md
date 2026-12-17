@@ -2,21 +2,21 @@
 
 Every Must requirement has at least one test. Details of each test are in `TEST-PLAN.md`.
 
-| Req | Priority | Requirement (short) | Tests | Covered now |
+| Requirement | Priority | Test cases | Test level | Result or planned evidence |
 | --- | --- | --- | --- | --- |
-| FR-01 | Must | Create an issue with 4 fields | TC-01, TC-02 | Partly (prototype messages) |
-| FR-03 | Must | Mark an issue as danger | TC-03 | No |
-| FR-04 | Must | Reporter sees own status and history | TC-04, TC-05 | No |
-| FR-05 | Must | Coordinator assigns issues | TC-06, TC-07 | No |
-| FR-06 | Must | Technician sets status | TC-08, TC-09 | No |
-| FR-08 | Must | Escalate unassigned hazard issue | TC-10 to TC-19 (10 pytest tests) | **Yes** (rule and retry; not e-mail, not time zones) |
-| FR-09 | Must | Administrator report | TC-20, TC-21 | No |
-| FR-10 | Must | Login and roles | TC-22 | No |
-| FR-15 | Must | Emergency notice on the form | TC-23, TC-24 | **Yes** (prototype) |
-| NFR-02 | Must | First-time user ≤ 3 min, ≤ 6 page loads | TC-25 | To run (3 testers) |
-| NFR-04 | Must | Privacy of identity and photo | TC-26, TC-27, TC-28 | Partly (form warning on prototype) |
-| NFR-05 | Must | Passwords, HTTPS, session timeout | TC-29, TC-30, TC-31 | No |
-| NFR-07 | Must | No lost reports, daily backup | TC-32, TC-33 | No |
+| FR-01 Create an issue with 4 fields | Must | TC-01, TC-02, TC-35 | Integration, Unit, System, Acceptance | Prototype: field names in error messages checked by script (passed). Server tests planned |
+| FR-03 Mark an issue as danger | Must | TC-03 | Unit | Planned (pytest) |
+| FR-04 Reporter sees own status and history | Must | TC-04, TC-05, TC-35 | Integration, Acceptance | Planned (API tests, end-to-end run) |
+| FR-05 Coordinator assigns issues | Must | TC-06, TC-07, TC-35 | Integration, Acceptance | Planned |
+| FR-06 Technician sets status | Must | TC-08, TC-09, TC-35 | Unit, Acceptance | Planned (pytest) |
+| FR-08 Escalate unassigned hazard issue | Must | TC-10 to TC-19, TC-34 | Unit | **Passed:** 10 of 10 (`tdd/evidence/final_test_output.txt`); extra tests 13 passed, 1 expected failure (daylight saving). E-mail delivery not tested |
+| FR-09 Administrator report | Must | TC-20, TC-21 | Unit | Planned (test data set, manual count) |
+| FR-10 Login and roles | Must | TC-22 | Integration | Planned (4 roles x access table) |
+| FR-15 Emergency notice on the form | Must | TC-23, TC-24 | System | **Passed on prototype** (scripted check, steps 1 to 4). Repeat in a real browser |
+| NFR-02 First-time user in 3 min and 6 page loads | Must | TC-25 | Acceptance | Planned: 3 outside testers. AI pre-test (not evidence): best path 5 screens |
+| NFR-04 Privacy of identity and photo | Must | TC-26, TC-27, TC-28 | Integration, System | Photo warning **passed on prototype**; access tests planned |
+| NFR-05 Passwords, HTTPS, session timeout | Must | TC-29, TC-30, TC-31 | Integration, System | Planned |
+| NFR-07 No lost reports, daily backup | Must | TC-32, TC-33 | System | Planned (restart with 20 reports, backup log) |
 
 ## FR-08 detail: decision table row → test
 | Decision table row | Test |
@@ -32,4 +32,4 @@ Every Must requirement has at least one test. Details of each test are in `TEST-
 | Notification fails → no record, retry | `test_failed_notification_is_retried_at_the_next_check` |
 | Notification succeeds → sent once | `test_successful_notification_is_sent_only_once` |
 
-Summary: 13 Must requirements, 33 test cases, 13 of 13 requirements have at least one test; 1 requirement (FR-08) is covered by automated tests, 1 (FR-15) by prototype check, 1 (NFR-02) is ready to run.
+Summary: 13 Must requirements, 35 test case IDs; every Must requirement has at least one test. FR-08 passes with automated tests, FR-15 and the photo warning of NFR-04 pass on the prototype, NFR-02 is ready to run; the rest is planned for the implementation.

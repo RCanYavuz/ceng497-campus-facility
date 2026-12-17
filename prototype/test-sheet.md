@@ -1,12 +1,12 @@
 # Prototip test kâğıdı (3 dış testçi)
 
-**Amaç (NFR-02):** İlk kez kullanan biri, yardım almadan, en fazla 3 dakikada ve en fazla 6 ekranda bir sorun bildirebiliyor mu?
+**Amaç (NFR-02):** İlk kez kullanan biri, yardım almadan, en fazla 3 dakikada ve en fazla 6 sayfa yüklemesiyle bir sorun bildirebiliyor mu?
 
 **Not:** Prototipteki veriler sahte, hiçbir şey gönderilmez. İsim, numara veya kişisel bilgi yazmayın ve kaydetmeyin. Testçi yalnızca rolüyle anılır.
 
 ## Test yapan kişi için kurallar
 - Testçiye prototipi tanıtmayın, yönlendirmeyin, ipucu vermeyin. Yalnızca "ne düşündüğünü sesli söyle" deyin.
-- Süreyi ilk "Report a problem" tıklamasından onay ekranına kadar ölçün (onay ekranının altında süre ve ekran sayısı da görünür).
+- Süre testçinin ilk dokunuşunda (ilk seçim veya yazı) başlar ve onay ekranında biter; onay ekranının altında süre ve gösterilen ekran sayısı (geri dönüşler dahil) görünür. Form doğrudan 1. adımla açılır, başlangıç ekranı yoktur.
 - Takıldığı yeri, ne dediğini ve neye tıkladığını yazın. Yardım ederseniz "yardım alındı" işaretleyin (bu başarı sayılmaz).
 
 ## Testçiye okunacak görevler
@@ -27,4 +27,4 @@
 3. Eksik gördüğünüz bir alan var mıydı?
 
 ## Başarı ölçütü
-3 testçinin en az 2'si görev 1'i yardımsız, ≤3 dk ve ≤6 ekranda bitirirse NFR-02 karşılanmış sayılır. Aksi halde takılma noktaları Bölüm 7'ye yazılır ve gereksinim/prototip güncellenir.
+3 testçinin en az 2'si görev 1'i yardımsız, ≤3 dk ve ≤6 sayfa yüklemesinde bitirirse NFR-02 karşılanmış sayılır. Aksi halde takılma noktaları Bölüm 7'ye yazılır ve gereksinim/prototip güncellenir.

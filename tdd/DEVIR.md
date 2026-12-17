@@ -19,7 +19,7 @@ Saatler "naive" datetime; saat dilimi/yaz saati değişimi sınanmadı.
 
 ## Kod kısmında neler yapıldı (güncel: 17 Aralık 2026)
 - TDD: FR-08 için 5 döngü, 10 test. Windows'ta `py -m pytest -v` ile doğrulandı; ikinci kez Linux VM'de (Python 3.10.12, pytest 9.2.0) çalıştırıldı, 10/10 geçti, test adları ve sonuç `evidence/final_test_output.txt` ile aynı. Özet: `tdd/CALISTIRMA-OZETI.md`.
-- Prototip: `prototype/index.html`, tek sayfa, 6 adım (Başla, Konum, Sorun, Ayrıntı, Özet, Onay), giriş yok, sahte veri. Raporla uyum için düzeltildi: FR-15 acil durum notu form ekranlarında hep görünür, FR-01 eksik alan adı mesajda, NFR-04 "kişileri fotoğraflamayın" uyarısı, fotoğraf JPEG/PNG ≤5 MB. Betik jsdom ile denendi; tarayıcıda elle denenmesi gerek.
+- Prototip: `prototype/index.html`, tek sayfa, 5 adım (Konum, Sorun, Ayrıntı, Özet, Onay; Başla ekranı kaldırıldı), giriş yok, sahte veri. Raporla uyum için düzeltildi: FR-15 acil durum notu form ekranlarında hep görünür, FR-01 eksik alan adı mesajda, NFR-04 "kişileri fotoğraflamayın" uyarısı, fotoğraf JPEG/PNG ≤5 MB. Betik jsdom ile denendi; ön deneme bulguları `prototype/pre-test-ai.md` (AI taraması, dış test değildir) ve hepsi giderildi. Tarayıcıda/telefonda elle denenmesi gerek.
 - Test kâğıdı: `prototype/test-sheet.md` (3 dış testçi, yalnızca rol; süre ve ekran sayısı onay ekranında görünür). Testler henüz yapılmadı.
 - Test planı: `test-plan/TEST-PLAN.md`; izlenebilirlik: `test-plan/TRACEABILITY.md` (13 Must, 33 test durumu; şu an FR-08 otomatik, FR-15 prototip, NFR-02 çalıştırılmayı bekliyor, kalanı Faz 2 kodu gelince).
 - Yapay zekâ kullanım kaydı (rapordaki AI notu için): kökte `ai-kullanim-kaydi.md`. Her yeni iş buraya eklenir.
@@ -28,11 +28,12 @@ Saatler "naive" datetime; saat dilimi/yaz saati değişimi sınanmadı.
 1. Bildirim sahte (fake); gerçek e-posta gönderimi ve "Escalated" etiketi test edilmiyor.
 2. Saat dilimi / yaz saati sınanmadı (naive datetime).
 3. Denetim kaydı için kod yok (FR-14, Should).
-Ek testler gerekirse `evidence/` bozulmasın diye ayrı klasöre yazılır; henüz yazılmadı, mod seçilmedi.
+Ek testler yazıldı: `tdd/extra_tests/test_escalation_extra.py` (14 test: 13 geçti, 1 beklenen hata). Bunlar TDD kanıtı değil, mevcut davranışı belgeleyen testler (önce kırmızı yazılmadı). Çalıştır: `tdd/` içinden `python -m pytest extra_tests -v`.
+**Bulgu (DST):** aynı ZoneInfo ile iki saat çıkarılınca Python duvar saatini çıkarır; yaz saati geçişinde 35 gerçek dakika 95 dakika sayılır, tehlikeli kayıt erken seviye 2'ye çıkabilir. Düzeltme (iki saati UTC'ye çevirmek) `tdd/src/escalation.py` içinde, yani rapor kanıtı; yapılmadı, karar bekliyor. Test `xfail(strict)` olarak duruyor.
 
 ## Sıradaki işler
-1. Prototipi tarayıcıda dene, 3 dış testçiyle test et, sonucu rapor Bölüm 7'ye (rapor başka sohbette).
-2. Ek FR-08 testleri (eksik 1 ve 2) için mod seç ve yaz.
+1. Prototipi telefonda dene (özel bağlantı, yalnızca sahibi açar: https://claude.ai/artifact/G5NaUCLFtivQMQFKmTm4c5; testçilere paylaşmak için claude.ai'dan paylaşım ayarı sahibi tarafından yapılmalı), 3 dış testçiyle test et, sonucu rapor Bölüm 7'ye yaz. Hazır metinler: `test-plan/REPORT-NOTES.md`.
+2. DST bulgusu için karar: düzelt (src değişir, yeni TDD döngüsü + evidence) ya da raporda bilinen risk olarak bırak.
 3. Herdr'i ikinci ajan olarak yalnızca bu depoda dene; yazdıklarını `ai-kullanim-kaydi.md`'ye ekle.
 4. Rapor 8. bölümde AI kullanımını belirt (kayıt dosyasından).
 5. Her adımdan sonra commit + push (dal yok, tek dal `main`).
