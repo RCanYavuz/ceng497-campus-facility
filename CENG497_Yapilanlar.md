@@ -34,13 +34,12 @@ Gemini/NotebookLM denetiminden ve Hafta 3 ve Hafta 6 notlarından gelenler: "sha
 Hafta 13 (test/TDD), Hafta 7 ve sonraki haftaların notları henüz gelmedi.
 
 ## 5. TDD paketi (Faz 2, FR-08 kuralı)
-Dosya: `CENG497_TDD_paket.zip` (sohbete gönderildi). Python + pytest.
+Klasör: `tdd/` (aynı içerik `CENG497_TDD_paket.zip` olarak da sohbete gönderildi). Python + pytest.
 - `src/escalation.py`: `due_escalations` (kural), `run_check` (bildirim + yeniden deneme).
 - `tests/`: 10 test, hepsi geçiyor.
 - `evidence/`: 5 döngünün her adımının (kırmızı, yeşil, düzenleme) gerçek pytest çıktısı.
 - `README.txt`: çalıştırma komutları ve kalan risk (saat dilimi/yaz saati sınanmadı).
 - `DEVIR.md`: yalnızca kodlama kısmı için devir notu.
-- Git geçmişi: adım başına bir commit.
 - Çalıştırma: `pip install pytest`, sonra `python -m pytest -v`.
 
 5 döngü: (1) 30 dk'da seviye 1, (2) sınırlar ve koşullar (hazard değil, atanmış, 29:59), (3) seviye başına tek kayıt, (4) 60 dk'da seviye 2 ve geriye dönük yakalama, (5) bildirim hatasında kayıt yok ve yeniden deneme.

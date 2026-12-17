@@ -10,7 +10,7 @@ Güncelleme: 17 Aralık 2026. Ayrıntılı geçmiş: `CENG497_Yapilanlar.md`.
 ## Durum
 - Faz 1 teslimi: 24 Aralık akşamı. Faz 2 teslimi: 1 Ocak 2027 23:59 (sistem kapanıyor).
 - Rapor bölümleri 1-6 ve 8 yazıldı. Bölüm 0 (takım) ve Bölüm 7 (prototip) boş.
-- TDD kodu (FR-08, Python + pytest, 10 test) bitti, `CENG497_TDD_paket.zip` içinde.
+- TDD kodu (FR-08, Python + pytest, 10 test) bitti, `tdd/` klasöründe.
 - Takım adı ve üye adları cumartesi (19 Aralık) belirlenecek. O zamana kadar A, B, C.
 
 ## Yapılacaklar (sırayla)
