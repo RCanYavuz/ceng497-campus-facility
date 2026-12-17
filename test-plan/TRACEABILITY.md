@@ -9,7 +9,7 @@ Every Must requirement has at least one test. Details of each test are in `TEST-
 | FR-04 Reporter sees own status and history | Must | TC-04, TC-05, TC-35 | Integration, Acceptance | Planned (API tests, end-to-end run) |
 | FR-05 Coordinator assigns issues | Must | TC-06, TC-07, TC-35 | Integration, Acceptance | Planned |
 | FR-06 Technician sets status | Must | TC-08, TC-09, TC-35 | Unit, Acceptance | Planned (pytest) |
-| FR-08 Escalate unassigned hazard issue | Must | TC-10 to TC-19, TC-34 | Unit | **Passed:** 10 of 10 (`tdd/evidence/final_test_output.txt`); extra tests 13 passed, 1 expected failure (daylight saving). E-mail delivery not tested |
+| FR-08 Escalate unassigned hazard issue | Must | TC-10 to TC-19, TC-34, TC-36 | Unit | **Passed:** 12 TDD tests and 13 extra tests, 25 of 25 (`tdd/evidence/final_test_output_cycle6.txt`); the first 10 also in `final_test_output.txt`. E-mail delivery not tested |
 | FR-09 Administrator report | Must | TC-20, TC-21 | Unit | Planned (test data set, manual count) |
 | FR-10 Login and roles | Must | TC-22 | Integration | Planned (4 roles x access table) |
 | FR-15 Emergency notice on the form | Must | TC-23, TC-24 | System | **Passed on prototype** (scripted check, steps 1 to 4). Repeat in a real browser |
@@ -32,4 +32,4 @@ Every Must requirement has at least one test. Details of each test are in `TEST-
 | Notification fails → no record, retry | `test_failed_notification_is_retried_at_the_next_check` |
 | Notification succeeds → sent once | `test_successful_notification_is_sent_only_once` |
 
-Summary: 13 Must requirements, 35 test case IDs; every Must requirement has at least one test. FR-08 passes with automated tests, FR-15 and the photo warning of NFR-04 pass on the prototype, NFR-02 is ready to run; the rest is planned for the implementation.
+Summary: 13 Must requirements, 36 test case IDs; every Must requirement has at least one test. FR-08 passes with automated tests, FR-15 and the photo warning of NFR-04 pass on the prototype, NFR-02 is ready to run; the rest is planned for the implementation.

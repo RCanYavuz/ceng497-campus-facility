@@ -114,13 +114,4 @@ def test_mixing_naive_and_aware_times_raises_an_error():
         due_escalations([issue], aware_now, set())
 
 
-@pytest.mark.xfail(strict=True, reason=(
-    "KNOWN BUG RISK: with the same ZoneInfo on both times, Python subtracts wall-clock "
-    "times, so a daylight-saving jump counts 95 minutes where 35 really passed."))
-def test_daylight_saving_jump_does_not_change_elapsed_minutes():
-    berlin = ZoneInfo("Europe/Berlin")
-    created = datetime(2026, 3, 29, 1, 30, tzinfo=berlin)   # CET, before the jump
-    now = datetime(2026, 3, 29, 3, 5, tzinfo=berlin)         # CEST, 35 real minutes later
-    issue = Issue(id=1, hazard=True, status="New", created_at=created)
-
-    assert [e.level for e in due_escalations([issue], now, set())] == [1]  # not level 2
+# The daylight-saving case is now a normal test: tests/test_time_zones.py (cycle 6).

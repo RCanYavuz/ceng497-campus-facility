@@ -26,14 +26,14 @@ Saatler "naive" datetime; saat dilimi/yaz saati değişimi sınanmadı.
 
 ## Bilinen eksikler (FR-08 testleri)
 1. Bildirim sahte (fake); gerçek e-posta gönderimi ve "Escalated" etiketi test edilmiyor.
-2. Saat dilimi / yaz saati sınanmadı (naive datetime).
+2. Saat dilimi: yaz saati hatası 6. TDD döngüsünde düzeltildi; naive datetime ve yanlış sunucu saati hâlâ sınanmadı.
 3. Denetim kaydı için kod yok (FR-14, Should).
-Ek testler yazıldı: `tdd/extra_tests/test_escalation_extra.py` (14 test: 13 geçti, 1 beklenen hata). Bunlar TDD kanıtı değil, mevcut davranışı belgeleyen testler (önce kırmızı yazılmadı). Çalıştır: `tdd/` içinden `python -m pytest extra_tests -v`.
-**Bulgu (DST):** aynı ZoneInfo ile iki saat çıkarılınca Python duvar saatini çıkarır; yaz saati geçişinde 35 gerçek dakika 95 dakika sayılır, tehlikeli kayıt erken seviye 2'ye çıkabilir. Düzeltme (iki saati UTC'ye çevirmek) `tdd/src/escalation.py` içinde, yani rapor kanıtı; yapılmadı, karar bekliyor. Test `xfail(strict)` olarak duruyor.
+Ek testler yazıldı: `tdd/extra_tests/test_escalation_extra.py` (13 test, hepsi geçti). Bunlar TDD kanıtı değil, mevcut davranışı belgeleyen testler (önce kırmızı yazılmadı). Çalıştır: `tdd/` içinden `python -m pytest extra_tests -v`.
+**Bulgu (DST) ve düzeltme:** aynı ZoneInfo ile iki saat çıkarılınca Python duvar saatini çıkarıyordu; yaz saati geçişinde 35 gerçek dakika 95 sayılıyordu. 6. TDD döngüsü: önce `tdd/tests/test_time_zones.py` (2 test) kırmızı (`evidence/c6_red.txt`), sonra `_minutes_since` iki saati UTC'ye çevirecek şekilde değişti, yeşil (`evidence/c6_green.txt`). İlk 5 döngü ve kanıtları değişmedi. Toplam 25 test geçti (`evidence/final_test_output_cycle6.txt`). `tdd/README.txt` (eski kalan risk notu) elle güncellenmedi.
 
 ## Sıradaki işler
 1. Prototipi telefonda dene (özel bağlantı, yalnızca sahibi açar: https://claude.ai/artifact/G5NaUCLFtivQMQFKmTm4c5; testçilere paylaşmak için claude.ai'dan paylaşım ayarı sahibi tarafından yapılmalı), 3 dış testçiyle test et, sonucu rapor Bölüm 7'ye yaz. Hazır metinler: `test-plan/REPORT-NOTES.md`.
-2. DST bulgusu için karar: düzelt (src değişir, yeni TDD döngüsü + evidence) ya da raporda bilinen risk olarak bırak.
+2. DST düzeltmesi yapıldı (döngü 6); raporda 6. bölüm ve kalite bölümü buna göre güncellendi, `tdd/README.txt` ve README.md'yi gözden geçir.
 3. Herdr'i ikinci ajan olarak yalnızca bu depoda dene; yazdıklarını `ai-kullanim-kaydi.md`'ye ekle.
 4. Rapor 8. bölümde AI kullanımını belirt (kayıt dosyasından).
 5. Her adımdan sonra commit + push (dal yok, tek dal `main`).

@@ -32,7 +32,8 @@ Status: **Done** = exists and passes now; **Prototype** = can be checked on the 
 | TC-09 | FR-06 | Try every other transition (for example New → Resolved) | Rejected | Unit | Planned |
 | TC-10 to TC-17 | FR-08 | 8 tests in `tdd/tests/test_escalation.py` (30 min level 1; just before 30; non-hazard; assigned; no repeat; 60 min level 2; just before 60; 75 min both levels) | Rule of the decision table holds | Unit | **Done** |
 | TC-18 | FR-08 | `test_failed_notification_is_retried_at_the_next_check` | Failed notice not recorded, retried at next check | Unit | **Done** |
-| TC-34 | FR-08 | 14 extra tests in `tdd/extra_tests/test_escalation_extra.py` (recipients per level, exactly 60 min, every non-New status, level 1 fails but level 2 goes out, one failing issue does not stop others, records unchanged on failure, UTC, naive/aware mix, DST) | Gap check; not TDD evidence | Unit | **Done** (13 pass, 1 expected failure = DST risk) |
+| TC-36 | FR-08 | 2 tests in `tdd/tests/test_time_zones.py` (cycle 6): a spring-forward and a fall-back daylight-saving change do not change the elapsed minutes | Escalation level follows real elapsed time | Unit | **Done** (red then green, `tdd/evidence/c6_*`) |
+| TC-34 | FR-08 | 13 extra tests in `tdd/extra_tests/test_escalation_extra.py` (recipients per level, exactly 60 min, every non-New status, level 1 fails but level 2 goes out, one failing issue does not stop others, records unchanged on failure, UTC, naive/aware mix) | Gap check; not TDD evidence | Unit | **Done** (13 pass) |
 | TC-19 | FR-08 | `test_successful_notification_is_sent_only_once` | One notice per level and issue | Unit | **Done** |
 | TC-20 | FR-09 | Open-issue counts by building and category on the test data set | Equal to a manual count | Unit | Planned |
 | TC-21 | FR-09 | Average repair time per month | Resolved time minus Created time, in hours | Unit | Planned |
@@ -52,7 +53,7 @@ Status: **Done** = exists and passes now; **Prototype** = can be checked on the 
 
 ## 4. Known gaps in the tests that exist now
 1. FR-08 tests use a fake notifier. Real e-mail delivery and the "Escalated" label on the issue page are not tested.
-2. Time zones: the 10 TDD tests use naive datetimes. 13 extra tests in `tdd/extra_tests/` (TC-34) cover recipients, boundaries, statuses, failures and UTC. One of them (`xfail`) shows a **known bug risk**: with the same `ZoneInfo` on both times, a daylight-saving jump counts 95 minutes where 35 really passed, so a hazard issue could reach level 2 too early. The fix (convert both times to UTC in `_minutes_since`) is not made yet; `tdd/src/` is part of the report evidence.
+2. Time zones: the first 10 TDD tests use naive datetimes. The daylight-saving defect (95 minutes counted where 35 passed) was found by an extra test and fixed in TDD cycle 6 (TC-36): aware times are now compared in UTC. Still untested: naive times in a real zone and a wrong server clock.
 3. The audit-log entries that FR-08 requires are not produced or tested yet (FR-14 is Should).
 4. TC-23, TC-24, TC-28 were checked on the prototype only; the real system needs its own tests.
 5. NFR-02 counts page loads; the prototype is one page with 5 steps (best path = 5 screens, one spare under the limit of 6), so the page-load limit is only approximated.

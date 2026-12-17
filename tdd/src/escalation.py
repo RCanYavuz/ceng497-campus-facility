@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timezone
 
 # (level, minutes unassigned, who is notified)
 LEVELS = (
@@ -27,8 +27,14 @@ def _is_open_hazard(issue):
     return issue.hazard and issue.status == "New"
 
 
+def _in_utc(moment):
+    # Aware times are compared in UTC, so a daylight-saving change cannot add or
+    # remove an hour. Naive times are left as they are.
+    return moment.astimezone(timezone.utc) if moment.tzinfo is not None else moment
+
+
 def _minutes_since(created_at, now):
-    return (now - created_at).total_seconds() / 60
+    return (_in_utc(now) - _in_utc(created_at)).total_seconds() / 60
 
 
 def due_escalations(issues, now, already_done):
