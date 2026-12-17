@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campus Issue Reporting - Prototype</title>
+<style>
+  :root { --ink:#1b2430; --muted:#5b6675; --line:#d5dbe3; --bg:#f4f6f9; --brand:#1f5fae; --warn:#b42318; --warnbg:#fef3f2; --ok:#067647; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.45 system-ui,Segoe UI,Arial,sans-serif; color:var(--ink); background:var(--bg); }
+  .bar { background:var(--brand); color:#fff; padding:12px 16px; font-weight:600; display:flex; justify-content:space-between; }
+  .bar small { font-weight:400; opacity:.85; }
+  main { max-width:560px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:10px; padding:18px; }
+  h1 { font-size:1.35rem; margin:0 0 6px; }
+  p.lead { color:var(--muted); margin:0 0 16px; }
+  label { display:block; font-weight:600; margin:14px 0 6px; }
+  .opt { font-weight:400; color:var(--muted); }
+  select, input[type=text], textarea { width:100%; padding:11px; font:inherit; border:1px solid var(--line); border-radius:8px; background:#fff; }
+  textarea { min-height:110px; resize:vertical; }
+  .row { display:flex; gap:10px; margin-top:20px; }
+  button { font:inherit; padding:12px 18px; border-radius:8px; border:1px solid var(--brand); cursor:pointer; }
+  .primary { background:var(--brand); color:#fff; flex:1; }
+  .secondary { background:#fff; color:var(--brand); }
+  .err { color:var(--warn); font-size:.9rem; margin-top:6px; display:none; }
+  .progress { height:6px; background:var(--line); border-radius:3px; margin-bottom:14px; overflow:hidden; }
+  .progress i { display:block; height:100%; background:var(--brand); }
+  .steplabel { color:var(--muted); font-size:.85rem; margin-bottom:6px; }
+  .check { display:flex; gap:10px; align-items:flex-start; padding:12px; border:1px solid var(--line); border-radius:8px; margin-top:14px; font-weight:400; }
+  .check input { margin-top:4px; width:20px; height:20px; }
+  .alert { background:var(--warnbg); border:1px solid #fda29b; color:var(--warn); border-radius:8px; padding:12px; margin-top:12px; display:none; }
+  .alert b { display:block; }
+  dl { margin:0; } dt { color:var(--muted); font-size:.85rem; margin-top:10px; } dd { margin:0; font-weight:600; }
+  .big { font-size:2rem; color:var(--ok); }
+  .ref { font:700 1.4rem ui-monospace,Consolas,monospace; background:var(--bg); padding:8px 12px; border-radius:8px; display:inline-block; }
+  .facil { margin-top:16px; font-size:.8rem; color:var(--muted); border-top:1px dashed var(--line); padding-top:10px; }
+  .proto { text-align:center; font-size:.75rem; color:var(--muted); margin:14px 0; }
+</style>
+</head>
+<body>
+<div class="bar"><span>Campus Facility Issues</span><small>PROTOTYPE - fake data</small></div>
+<main><div id="app"></div><div class="proto">Clickable prototype for usability testing. Nothing is sent anywhere.</div></main>
+
+<script>
+// Fake data only.
+const BUILDINGS = {
+  "Engineering Building": ["Room 101","Room 102","Lab 2","Corridor, floor 1","Restroom, floor 1"],
+  "Library": ["Reading hall","Study room 3","Entrance","Restroom, floor 2"],
+  "Student Center": ["Cafeteria","Hall","Meeting room A","Restroom, ground floor"],
+  "Sports Hall": ["Main court","Changing room","Entrance"]
+};
+const CATEGORIES = ["Electrical","Plumbing / water","Heating / cooling","Furniture","Cleaning","Doors / windows","Network / IT","Other"];
+
+const state = { step:1, building:"", room:"", category:"", desc:"", photo:"", hazard:false, ref:"", t0:null, clicks:0, steps:[] };
+const TOTAL = 6; // 1 Start, 2 Location, 3 Problem, 4 Details, 5 Review, 6 Confirmation
+const app = document.getElementById("app");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function go(n){ state.step = n; state.steps.push(n); render(); window.scrollTo(0,0); }
+function head(title, lead){
+  return `<div class="steplabel">Step ${state.step} of ${TOTAL}</div>
+          <div class="progress"><i style="width:${state.step/TOTAL*100}%"></i></div>
+          <h1>${title}</h1>${lead?`<p class="lead">${lead}</p>`:""}`;
+}
+
+function render(){
+  const s = state.step;
+  if (s===1) app.innerHTML = `<div class="card">
+      ${head("Report a campus problem","Broken light, leaking tap, damaged door? Tell us in a few steps. It takes about a minute.")}
+      <div class="row"><button class="primary" id="start">Report a problem</button></div>
+    </div>`;
+  if (s===2) app.innerHTML = `<div class="card">
+      ${head("Where is the problem?")}
+      <label for="b">Building</label>
+      <select id="b"><option value="">Choose a building</option>${Object.keys(BUILDINGS).map(b=>`<option ${b===state.building?"selected":""}>${b}</option>`).join("")}</select>
+      <label for="r">Room or area</label>
+      <select id="r" ${state.building?"":"disabled"}><option value="">Choose a room or area</option>${(BUILDINGS[state.building]||[]).map(r=>`<option ${r===state.room?"selected":""}>${r}</option>`).join("")}</select>
+      <div class="err" id="e">Please choose a building and a room or area.</div>
+      <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="next">Next</button></div>
+    </div>`;
+  if (s===3) app.innerHTML = `<div class="card">
+      ${head("What is the problem?")}
+      <label for="c">Category</label>
+      <select id="c"><option value="">Choose a category</option>${CATEGORIES.map(c=>`<option ${c===state.category?"selected":""}>${c}</option>`).join("")}</select>
+      <label for="d">Short description</label>
+      <textarea id="d" maxlength="300" placeholder="Example: The ceiling light flickers and buzzes.">${esc(state.desc)}</textarea>
+      <div class="err" id="e">Please choose a category and write a short description.</div>
+      <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="next">Next</button></div>
+    </div>`;
+  if (s===4) app.innerHTML = `<div class="card">
+      ${head("A few more details")}
+      <label class="check" for="h"><input type="checkbox" id="h" ${state.hazard?"checked":""}>
+        <span><b>This is dangerous</b><br><span class="opt">Tick if someone could get hurt (exposed wires, flooding, broken glass, gas smell).</span></span></label>
+      <div class="alert" id="al" style="${state.hazard?"display:block":""}"><b>Emergency warning</b>
+        If anyone is in immediate danger, leave the area and call Campus Security now: <strong>0 000 000 00 00</strong> (fake number). Your report will also be marked urgent.</div>
+      <label for="p">Photo <span class="opt">(optional)</span></label>
+      <input type="file" id="p" accept="image/*">
+      <div class="opt" id="pn">${state.photo?esc(state.photo):""}</div>
+      <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="next">Review</button></div>
+    </div>`;
+  if (s===5) app.innerHTML = `<div class="card">
+      ${head("Check your report","Make sure everything is right, then send.")}
+      <dl>
+        <dt>Location</dt><dd>${esc(state.building)}, ${esc(state.room)}</dd>
+        <dt>Category</dt><dd>${esc(state.category)}</dd>
+        <dt>Description</dt><dd>${esc(state.desc)}</dd>
+        <dt>Dangerous</dt><dd>${state.hazard?"Yes - marked urgent":"No"}</dd>
+        <dt>Photo</dt><dd>${state.photo?esc(state.photo):"None"}</dd>
+      </dl>
+      <div class="row"><button class="secondary" data-back>Back</button><button class="primary" id="send">Send report</button></div>
+    </div>`;
+  if (s===6) {
+    const sec = Math.round((Date.now()-state.t0)/1000);
+    const mm = String(Math.floor(sec/60)).padStart(2,"0"), ss = String(sec%60).padStart(2,"0");
+    app.innerHTML = `<div class="card" style="text-align:center">
+      <div class="big">&#10003;</div>
+      <h1>Report sent</h1>
+      <p class="lead">Thank you. Keep this reference number to follow your report.</p>
+      <div class="ref">${state.ref}</div>
+      ${state.hazard?`<div class="alert" style="display:block;text-align:left"><b>Marked urgent</b>Campus Security and the duty coordinator will be notified if nobody picks it up quickly.</div>`:""}
+      <div class="row"><button class="secondary" id="again">Report another problem</button></div>
+      <div class="facil">For the test facilitator: time ${mm}:${ss}, steps shown ${state.steps.length} (target: 3 min, 6 steps), going back ${state.steps.filter((n,i)=>i&&n<state.steps[i-1]).length} time(s).</div>
+    </div>`;
+  }
+  wire();
+}
+
+function wire(){
+  document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>go(state.step-1));
+  const $ = id => document.getElementById(id), s = state.step;
+  if (s===1) $("start").onclick=()=>{ state.t0=Date.now(); state.steps=[1]; go(2); };
+  if (s===2){
+    $("b").onchange=e=>{ state.building=e.target.value; state.room=""; render(); };
+    $("r").onchange=e=>state.room=e.target.value;
+    $("next").onclick=()=>{ if(!state.building||!state.room){ $("e").style.display="block"; return; } go(3); };
+  }
+  if (s===3){
+    $("c").onchange=e=>state.category=e.target.value;
+    $("d").oninput=e=>state.desc=e.target.value;
+    $("next").onclick=()=>{ state.desc=$("d").value.trim(); state.category=$("c").value;
+      if(!state.category||!state.desc){ $("e").style.display="block"; return; } go(4); };
+  }
+  if (s===4){
+    $("h").onchange=e=>{ state.hazard=e.target.checked; $("al").style.display=state.hazard?"block":"none"; };
+    $("p").onchange=e=>{ const f=e.target.files[0]; state.photo=f?f.name:""; $("pn").textContent=state.photo; };
+    $("next").onclick=()=>go(5);
+  }
+  if (s===5) $("send").onclick=()=>{ state.ref="CF-"+String(Math.floor(1000+Math.random()*9000)); go(6); };
+  if (s===6) $("again").onclick=()=>{ Object.assign(state,{building:"",room:"",category:"",desc:"",photo:"",hazard:false,ref:"",t0:null,steps:[]}); state.step=1; render(); };
+}
+render();
+</script>
+</body>
+</html>
